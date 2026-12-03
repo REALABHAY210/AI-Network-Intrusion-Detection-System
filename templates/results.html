@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Network AI Analyst — Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg:#0b1226;--bg-2:#0f1733;--panel:#16213a;--muted:#8aa0c6;
+      --text:#e6eefc;--primary:#60a5fa;--primary-2:#8b5cf6;
+      --radius:12px;--shadow:0 6px 25px rgba(0,0,0,.25);
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;
+      background:linear-gradient(135deg,var(--bg),var(--bg-2));
+      color:var(--text);
+      min-height:100vh;
+    }
+
+    /* Layout */
+    .layout{display:grid;grid-template-columns:230px 1fr;min-height:100vh;}
+    aside{
+      background:rgba(12,18,40,.8);
+      backdrop-filter:blur(6px);
+      border-right:1px solid rgba(96,165,250,.15);
+      padding:18px;position:sticky;top:0;height:100vh;
+    }
+
+    .brand{display:flex;align-items:center;gap:8px;margin-bottom:18px;}
+    .logo{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--primary-2));}
+    .brand h2{font-size:.95rem;}
+    nav{display:grid;gap:5px;}
+    .nav-item{padding:8px 10px;border-radius:8px;color:var(--muted);cursor:pointer;font-size:.85rem;}
+    .nav-item:hover,.nav-item.active{background:rgba(96,165,250,.1);color:var(--text);}
+
+    header{
+      display:flex;align-items:center;gap:10px;justify-content:space-between;
+      padding:10px 16px;border-bottom:1px solid rgba(96,165,250,.12);
+      background:rgba(15,23,51,.7);backdrop-filter:blur(6px);
+      position:sticky;top:0;z-index:3;font-size:.9rem;
+    }
+    .search{
+      flex:1;max-width:380px;display:flex;align-items:center;gap:6px;
+      background:rgba(22,33,58,.9);
+      border:1px solid rgba(96,165,250,.12);
+      border-radius:8px;padding:5px 10px;
+    }
+    .search input{all:unset;flex:1;color:var(--text);font-size:.85rem;}
+
+    main{padding:14px 18px;}
+
+    /* Cards */
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+    .card{background:rgba(22,33,58,.85);border:1px solid rgba(96,165,250,.15);
+      border-radius:var(--radius);padding:10px;box-shadow:var(--shadow);}
+    .tag{font-size:.7rem;color:var(--muted);}
+    .value{font-size:1.2rem;font-weight:700;margin-top:4px;}
+
+    /* Panels */
+    .panels{
+      display:grid;
+      grid-template-columns:1.7fr 1fr;
+      gap:10px;
+      margin-top:12px;
+      align-items:start;
+    }
+    .panel{
+      background:rgba(22,33,58,.85);
+      border:1px solid rgba(96,165,250,.15);
+      border-radius:var(--radius);
+      padding:10px 12px;
+      box-shadow:var(--shadow);
+    }
+    .panel h3{font-size:.9rem;color:var(--muted);margin-bottom:6px;}
+
+    /* Chart */
+#attackChart {
+  width: 100%;
+  height: 180px;        
+  max-height: 220px;    
+}
+
+
+    /* AI panel */
+    .ai{margin-top:12px;}
+    .ai pre{
+      white-space:pre-wrap;
+      background:rgba(96,165,250,.08);
+      border:1px solid rgba(96,165,250,.15);
+      border-radius:10px;
+      padding:12px;
+      font-size:.85rem;
+      line-height:1.45;
+      color:var(--text);
+    }
+
+    /* Table */
+    .table{margin-top:12px;}
+    .table .box{overflow:auto;max-height:48vh;border:1px solid rgba(96,165,250,.12);border-radius:8px;}
+    table{width:100%;border-collapse:collapse;font-size:.8rem;}
+    th,td{padding:6px 8px;border-bottom:1px solid rgba(148,163,184,.1);}
+    th{background:rgba(96,165,250,.1);font-weight:600;}
+    tr:hover{background:rgba(96,165,250,.05);}
+
+    footer {
+  text-align: center;
+  color: var(--muted);
+  padding: 24px;              
+  margin-top: 24px;
+  font-size: 1.2rem;          
+  background: rgba(22, 33, 58, 0.6);  
+  border-top: 1px solid rgba(96,165,250,.15);
+  backdrop-filter: blur(6px);
+}
+footer span {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+
+    @media (max-width:1100px){.cards{grid-template-columns:1fr;}.panels{grid-template-columns:1fr;}}
+    @media (max-width:860px){.layout{grid-template-columns:1fr;}aside{display:none;}}
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="brand">
+        <div class="logo"></div>
+        <h2>Network AI Analyst</h2>
+      </div>
+      <nav>
+        <div class="nav-item active">📊 Dashboard</div>
+        <a class="nav-item" href="/">⬆️ Upload</a>
+        <div class="nav-item">🛡 Threats</div>
+        <div class="nav-item">📈 Reports</div>
+        <div class="nav-item">⚙️ Settings</div>
+      </nav>
+    </aside>
+
+    <div>
+      <header>
+        <div style="font-weight:600;">Results</div>
+        <div class="search">🔎 <input placeholder="Ask Gemini about anomalies…" /></div>
+        <a href="/" style="text-decoration:none;background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;padding:6px 10px;border-radius:6px;font-weight:600;font-size:.85rem;">Upload New</a>
+      </header>
+
+      <main>
+        <section class="cards">
+          <div class="card"><div class="tag">Total Rows</div><div class="value">{{ total_rows }}</div></div>
+          <div class="card"><div class="tag">Anomalies Detected</div><div class="value">{{ anomalies_count }}</div></div>
+          <div class="card"><div class="tag">Processing Time</div><div class="value">{{ processing_ms }} ms</div></div>
+        </section>
+
+        <section class="panels">
+          <div class="panel">
+            <h3>Attack Type Distribution</h3>
+            <canvas id="attackChart"></canvas>
+          </div>
+          <div class="panel">
+            <h3>Recent Activity</h3>
+            <div id="activity" style="display:grid;gap:6px;font-size:.8rem;">
+              {% if chart_labels and chart_values %}
+                {% for i in range(0, (chart_labels|length if chart_labels|length < 6 else 6)) %}
+                  <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(96,165,250,.07);padding:6px 8px;border-radius:6px;border:1px solid rgba(96,165,250,.12)">
+                    <div style="font-weight:600">{{ chart_labels[i] }}</div>
+                    <div style="color:var(--muted)">{{ chart_values[i] }} hits</div>
+                  </div>
+                {% endfor %}
+              {% else %}
+                <div style="color:var(--muted)">No anomalies detected.</div>
+              {% endif %}
+            </div>
+          </div>
+        </section>
+
+        <section class="panel ai">
+          <h3>AI Security Analyst (Gemini)</h3>
+          <pre id="gemini_output">{{ gemini_report }}</pre>
+        </section>
+
+        <section class="panel table">
+          <h3>Detected Anomalies</h3>
+          <div class="box">{{ table_html | safe }}</div>
+        </section>
+
+        <footer>
+          Developed under <span>Intel × CDAC</span> — AI for Cybersecurity Program
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    /* Chart rendering */
+    const labels = JSON.parse('{{ chart_labels|tojson|safe }}' || '[]');
+    const values = JSON.parse('{{ chart_values|tojson|safe }}' || '[]');
+    const ctx = document.getElementById('attackChart');
+    if (ctx && labels.length) {
+      new Chart(ctx, {
+        type:'bar',
+        data:{labels,datasets:[{label:'Detected Attacks',data:values,borderWidth:1,backgroundColor:'rgba(96,165,250,.75)',borderColor:'#60a5fa'}]},
+        options:{responsive:true,scales:{y:{beginAtZero:true}}}
+      });
+    }
+
+    /* Gemini query integration */
+    const searchInput = document.querySelector(".search input");
+    searchInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const query = searchInput.value.trim();
+        if (!query) return;
+
+        const context = `
+Total rows: {{ total_rows }}
+Anomalies detected: {{ anomalies_count }}
+Attack types: {{ chart_labels }}
+Counts: {{ chart_values }}
+Gemini main analysis: {{ gemini_report }}
+        `;
+
+        fetch("/ask_gemini", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: query, context: context })
+        })
+        .then(res => res.json())
+        .then(data => {
+          const box = document.getElementById("gemini_output");
+          box.textContent = data.reply || data.error || "No response from Gemini.";
+          box.scrollIntoView({behavior:"smooth"});
+        })
+        .catch(err => console.error(err));
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# Python virtual environment
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Uploaded datasets
+uploads/
+
+# Large datasets and archives
+*.csv
+*.zip
+
+# IDE and logs
+.vscode/
+*.log
+
+# Large trained model
+models/random_forest_classifier.joblib
